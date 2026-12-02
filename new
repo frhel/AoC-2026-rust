@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+if [ $# -ne 1 ]; then
+	echo "Usage: ./new <day>" >&2
+	exit 1
+fi
+
+day=$(printf "%02d" "$1")
+
+if git show-ref --verify --quiet "refs/heads/day$day"; then
+	git switch -q "day$day"
+else
+	git switch -q -c "day$day" main
+fi
+
+dir="inputs/day$day"
+mkdir -p "$dir"
+
+if [ ! -f .env ]; then
+	read -r -p "AoC session cookie: " key
+	echo "AOC_SESSION_KEY=$key" > .env
+fi
+set -a
+# shellcheck disable=SC1091
+. ./.env
+set +a
+
+if [ ! -s "$dir/in.txt" ]; then
+	if curl -sf "https://adventofcode.com/2026/day/$1/input" \
+		-H "cookie: session=$AOC_SESSION_KEY" -o "$dir/in.txt"; then
+		if head -c 400 "$dir/in.txt" | grep -qE "Please don't|Puzzle inputs|must be logged in|not the right answer"; then
+			rm -f "$dir/in.txt"
+			echo "No puzzle input on the site yet - paste it into $dir/in.txt" >&2
+		fi
+	else
+		rm -f "$dir/in.txt"
+		echo "Download failed - paste the input into $dir/in.txt" >&2
+	fi
+fi
+[ -f "$dir/in.txt" ] || : > "$dir/in.txt"
+[ -f "$dir/ex.txt" ] || : > "$dir/ex.txt"
+
+mkdir -p src/bin
+if [ ! -f "src/bin/day$day.rs" ]; then
+	cat > "src/bin/day$day.rs" <<'RS'
+use aoc::run;
+
+fn parse(text: &str) -> Vec<String> {
+    text.lines().map(String::from).collect()
+}
+
+fn part1(_data: &mut Vec<String>) -> i64 {
+    0
+}
+
+fn part2(_data: &mut Vec<String>) -> i64 {
+    0
+}
+
+const EX1: Option<&str> = None;
+const EX2: Option<&str> = None;
+
+fn main() {
+    run(env!("CARGO_BIN_NAME"), parse, part1, part2, EX1, EX2);
+}
+RS
+fi
+
+zed "src/bin/day$day.rs" "$dir/ex.txt" "$dir/in.txt" >/dev/null 2>&1 || true
+echo "src/bin/day$day.rs ready"

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+if [ $# -lt 1 ]; then
+	echo "Usage: ./run <day> [-e|--example]" >&2
+	exit 1
+fi
+
+day=$(printf "%02d" "$1")
+
+if [ ! -f "src/bin/day$day.rs" ]; then
+	echo "No src/bin/day$day.rs yet. Run ./new $1 first." >&2
+	exit 1
+fi
+
+# release, so the timings are the real thing; -q drops the build chatter
+exec cargo run -q --release --bin "day$day" -- "${@:2}"
