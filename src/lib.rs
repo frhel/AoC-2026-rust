@@ -9,8 +9,8 @@
 //!     fn part1(data: &mut Vec<String>) -> i64 { ... }
 //!     fn part2(data: &mut Vec<String>) -> u64 { ... }
 //!
-//!     const EX1: Option<&str> = None;
-//!     const EX2: Option<&str> = None;
+//!     const EX1: Option<i64> = None;   // same type part1 returns
+//!     const EX2: Option<u64> = None;   // same type part2 returns
 //!
 //!     fn main() {
 //!         run(env!("CARGO_BIN_NAME"), parse, part1, part2, EX1, EX2);
@@ -18,7 +18,7 @@
 //! ```
 //!
 //! `run` prints the day plate, checks the example answers (skipped while
-//! EX1/EX2 are None), then runs both parts on inputs/dayNN/in.txt and times
+//! EX1/EX2 are None; each is the answer's own type, compared by `Display`), then runs both parts on inputs/dayNN/in.txt and times
 //! each one. Parsing gets its own line, so part 1 and part 2 are solve time
 //! only. Both parts get `&mut` to the same parsed data, so part 2 can reuse
 //! anything part 1 left behind. Pass `-e` (or `--example`) to print both
@@ -159,37 +159,40 @@ pub fn check_examples<D, A1, A2>(
     parse: impl Fn(&str) -> D,
     part1: impl Fn(&mut D) -> A1,
     part2: impl Fn(&mut D) -> A2,
-    ex1: Option<&str>,
-    ex2: Option<&str>,
+    ex1: Option<A1>,
+    ex2: Option<A2>,
 ) -> Result<(), String>
 where
     A1: Display,
     A2: Display,
 {
-    for (label, expected, got) in [
-        (
-            "part 1",
-            ex1,
-            ex1.map(|_| part1(&mut parse(text)).to_string()),
-        ),
-        (
-            "part 2",
-            ex2,
-            ex2.map(|_| part2(&mut parse(text)).to_string()),
-        ),
-    ] {
-        if let (Some(expected), Some(got)) = (expected, got)
-            && got != expected
-        {
-            return Err(format!(
-                "Example {label} failed: expected {expected}, got {got}"
-            ));
-        }
+    check_one("part 1", ex1, || part1(&mut parse(text)))?;
+    check_one("part 2", ex2, || part2(&mut parse(text)))
+}
+
+/// Compare one part's example answer, running it only when one is filled in.
+fn check_one<A: Display, G: Display>(
+    label: &str,
+    expected: Option<A>,
+    got: impl FnOnce() -> G,
+) -> Result<(), String> {
+    let Some(expected) = expected else {
+        return Ok(());
+    };
+    let expected = expected.to_string();
+    let got = got().to_string();
+    if got == expected {
+        Ok(())
+    } else {
+        Err(format!(
+            "Example {label} failed: expected {expected}, got {got}"
+        ))
     }
-    Ok(())
 }
 
 /// `cargo test` for a day: asserts EX1/EX2 against `inputs/dayNN/ex.txt`.
+/// EX1/EX2 are `Option<answer>`, so a wrong type is a compile error, not a
+/// string mismatch.
 /// One line at the bottom of the day file; the day comes from the file name.
 #[macro_export]
 macro_rules! example_test {
@@ -238,8 +241,8 @@ pub fn run<D, A1, A2>(
     parse: impl Fn(&str) -> D,
     part1: impl Fn(&mut D) -> A1,
     part2: impl Fn(&mut D) -> A2,
-    ex1: Option<&str>,
-    ex2: Option<&str>,
+    ex1: Option<A1>,
+    ex2: Option<A2>,
 ) where
     A1: Display,
     A2: Display,
@@ -333,8 +336,8 @@ mod tests {
         let part1 = |d: &mut Vec<i64>| d.iter().sum::<i64>();
         let part2 = |d: &mut Vec<i64>| d.len() as i64;
         let text = "1\n2\n";
-        assert!(check_examples(text, parse, part1, part2, Some("3"), Some("2")).is_ok());
-        assert!(check_examples(text, parse, part1, part2, Some("4"), None).is_err());
-        assert!(check_examples(text, parse, part1, part2, None, None).is_ok());
+        assert!(check_examples(text, parse, part1, part2, Some(3), Some(2)).is_ok());
+        assert!(check_examples(text, parse, part1, part2, Some(4), None).is_err());
+        assert!(check_examples(text, parse, part1, part2, None::<i64>, None::<i64>).is_ok());
     }
 }

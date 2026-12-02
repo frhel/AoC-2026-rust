@@ -60,8 +60,8 @@ fn part2(_data: &mut Vec<String>) -> i64 {
     0
 }
 
-const EX1: Option<&str> = None;
-const EX2: Option<&str> = None;
+const EX1: Option<i64> = None;
+const EX2: Option<i64> = None;
 
 fn main() {
     run(env!("CARGO_BIN_NAME"), parse, part1, part2, EX1, EX2);

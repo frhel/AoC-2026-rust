@@ -27,3 +27,4 @@ Answers stay closed too: no solved values, no algorithm that makes the day trivi
 - A solve file keeps the human's formatting; `cargo fmt` runs on `src/lib.rs`, not on `src/bin/dayNN.rs`.
 - `inputs/` and `.env` stay uncommitted: public repo, unshared inputs, credential cookie.
 - Answers are anything `Display`; both parts get `&mut` to the same parsed data, so part 2 can reuse part 1's work.
+- `EX1`/`EX2` are `Option<answer>` — the part's own return type — so filling one in is `Some(186276)`, not a string.
