@@ -66,6 +66,9 @@ const EX2: Option<&str> = None;
 fn main() {
     run(env!("CARGO_BIN_NAME"), parse, part1, part2, EX1, EX2);
 }
+
+// fill EX1/EX2 with ./run NN -e
+aoc::example_test!(parse, part1, part2, EX1, EX2);
 RS
 fi
 

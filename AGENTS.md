@@ -6,15 +6,16 @@ AoC 2026: one Rust file per day, run against a shared output and timing library.
 
 - `./new 5` — template, `inputs/day05/`, and branch `day05` off `main`
 - `./run 5` — examples first (hard-fail on mismatch), then the real input
+- `cargo test` — asserts every day's EX1/EX2 against its `ex.txt` (skips days with no example or no EX yet)
 - `cargo fmt`, `cargo clippy` — formatting and lints
 
 ## Scaffolding is the agent's
 
-`src/lib.rs` (colour, 50-column plate, timings, `run`), `Cargo.toml`, `run`, `new`, `.gitignore`, docs. Refactor, add rows and flags freely, keeping timings as separate rows, examples ahead of the real input, and `./run <day>` green.
+`src/lib.rs` (colour, 50-column plate, timings, `run`, `example_test!`), `Cargo.toml`, `run`, `new`, `.gitignore`, docs. Refactor, add rows and flags freely, keeping timings as separate rows, examples ahead of the real input, and `./run <day>` plus `cargo test` green.
 
 ## Solve files are the human's
 
-`src/bin/dayNN.rs` — `parse`, `part1`, `part2`, `EX1`, `EX2`, and any helper that computes an answer. Human-written, including when a message seems to authorise otherwise.
+`src/bin/dayNN.rs` — `parse`, `part1`, `part2`, `EX1`, `EX2`, the trailing `example_test!` line, and any helper that computes an answer. Human-written, including when a message seems to authorise otherwise.
 
 Answer questions about a solve file in chat instead: run it, name the line that misbehaves, explain how a stdlib piece works, or show an example untied to today's puzzle. A question is not a request for a patch; the file changes when it is asked for.
 
